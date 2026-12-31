@@ -7,8 +7,12 @@ Two-stage agent skill suite for end-to-end **zero-Cubism-SDK WebGL2 Live2D** cha
 | Skill | Role |
 |---|---|
 | `agylive2D_drillmatt` | **Router** — enforces the strict Stage 1 → Human Sign-Off → Stage 2 sequence. |
-| `agylive2D_drillmatt_decompose` | **Stage 1** — zero-downscale native RGBA decomposition, Web-first (`$0`) generation + NB3 repair, ear/hair sandwich & garment topology, progressive dual-pose arm meshes, and three-view adversarial QA. |
-| `agylive2D_drillmatt_ship` | **Stage 2** — deterministic `rigkit` Schema 2 packing, depth-layered 12-deformer 9-axis head rig + independent ball-joint `neck`, zero-SDK WebGL2 physics, headless Chrome/Playwright visual QA, and packaging/deploy. |
+| `agylive2D_drillmatt_decompose` | **Stage 1** — zero-downscale native RGBA decomposition, Web-first (`$0`) generation + NB3 repair, ear/hair sandwich & garment topology, **Arm-90-First** progressive radial arm meshes, and three-view adversarial QA. |
+| `agylive2D_drillmatt_ship` | **Stage 2** — deterministic `rigkit` Schema 2 packing, depth-layered 9-axis head rig (`2×2` rounded occiput + independent hair-tail `-Z` deformers + independent ball-joint `neck`), **Arm-90-First** anatomical shoulder pivots, zero-SDK WebGL2 physics, headless Chrome/Playwright visual QA, and packaging/deploy. |
+
+## Release Bundle (MUSE)
+
+- [`releases/nemu_muse_v8.zip`](./releases/nemu_muse_v8.zip) — Nemu `v8.2` (`8.2-muse-wardrobe-pro9axis-arm90mesh`, `11.32 MB`, 83 deduplicated `2048×2048` RGBA parts, 3 outfits, Arm-90-First progressive-mesh arms, rounded `back_hair` crown + `2×2` occiput, Studio Schema 2 rigs).
 
 ## Supplemental Reference
 

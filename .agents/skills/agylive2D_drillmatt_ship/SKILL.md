@@ -19,7 +19,7 @@ Run **only after** human sign-off on Stage 1 QA (`agylive2D_drillmatt_decompose`
    - Use `head_fin_R/L` (or `ledGlow: false`) on organic/light animal ears to avoid cyan LED tinting.
    - Set `"bust": false` for petite, flat-chested, or loose-uniform designs.
    - Leave protruding fangs/upper teeth unclipped (`z > mouth_cavity`) and use visible `mouth_tongue_out` for closed-mouth blep.
-   - For natural 9-axis head turns (`±20–30°`) with full blinking/lip-sync and zero fisheye/collar-shift, use the **Depth-Layered 12-Deformer 9-Axis Architecture** + independent ball-joint `neck` layer (see [`references/webgl2-rig-physics-anime.md`](./references/webgl2-rig-physics-anime.md) Pitfalls E–F).
+   - For natural 9-axis head turns (`±20–30°`) with full blinking/lip-sync and zero fisheye/collar-shift, use the **Depth-Layered 9-Axis Architecture** (`2×2` rounded-occiput `back_hair_9dir` + independent `-Z` `twin_tail`/`ponytail` deformers + independent ball-joint `neck` layer) and **Arm-90-First** anatomical shoulder pivots (see [`references/webgl2-rig-physics-anime.md`](./references/webgl2-rig-physics-anime.md) Pitfalls E–G).
 
 **Done when:** `audit-layers.mjs` reports zero errors/alpha-dust/duplicate-overlaps and `pnpm run check:packs` passes.
 
@@ -39,7 +39,7 @@ Read [`references/studio-ui-tracking-mobile.md`](./references/studio-ui-tracking
 
 1. Build (`pnpm run build` with `base: './'`) and launch Playwright with WebGL enabled (`--use-gl=angle --use-angle=metal --enable-webgl --ignore-gpu-blocklist`).
 2. Open `?char=<id>` (or `?pkg=owner/repo`) with onboarding `localStorage` keys pre-set (`live2d-studio-tour-done`, `live2d-studio-bgm-consent`), stub optional `/api/presence` & `/api/iphone/status` on bare static servers, and visually inspect screenshots across Desktop `1440×900` and Mobile `390×844` @ 2x.
-3. Test each character separately: hold torso still and check yaw/pitch/roll limits; isolate both arm sliders at `±0.5` and `±1` (verifying dual-image crossfade and zero armpit seams); combine head, body lean, and arm motion. Inspect jaw, shoulder, and `shared anchor` (hair tie + ponytail) close-ups.
+3. Test each character separately: hold torso still and check yaw/pitch/roll limits (including single-ponytail occiput roundness and intact crown top); isolate both arm sliders at `24°–26°`, `45°`, and `90°` (verifying **Arm-90-First** progressive shoulder-root pinning with zero sleeve-root hollowing or armpit gaps); combine head, body lean, and arm motion. Inspect jaw, shoulder, and `shared anchor` (hair tie + ponytail) close-ups.
 
 **Done when:** Zero console/page/network errors, zero eye shear, clean toolbar clearance, hidden idle PiP, and verified joint/garment/tail/anchor integrity across all tested poses.
 

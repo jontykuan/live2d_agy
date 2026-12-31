@@ -15,12 +15,13 @@ __pycache__/
 .env
 .env.*
 
-# Build & Generated Artifacts (keep repo skill-only)
+# Build & Generated Artifacts (keep repo skill-only + explicit release bundles)
 dist/
 out/
 tmp/
 *.log
 *.zip
+!releases/*.zip
 *.mp4
 *.webm
 *.pt

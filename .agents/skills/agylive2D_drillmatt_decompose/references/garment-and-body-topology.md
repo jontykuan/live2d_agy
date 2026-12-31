@@ -10,7 +10,7 @@ For every moving joint (`neck`, `shoulder_R/L`, `elbow`, `waist`, `hip`), place 
 |---|---|---|
 | **Band 1 — Back Occluders** (`z < body_base`) | Cloth or props physically behind torso, legs, or head | `back_hair`, `tail`/`wings`, `coat_back`, `cape_back`, `skirt_back`, rear ribbon tails, `collar_back` |
 | **Band 2 — Core Body & Basewear** (`body_base`) | Continuous bare anatomy + skin-tight basewear moving with `torso`/`root` | `body_base`/`body_inner` (neck extended to mouth/jaw height), `neck_shadow` (`clipBy: body_inner`, softly feathered bottom edge), tights/socks, inner shirts (short sleeves trimmed strictly inside outer armholes) |
-| **Band 3 — Moving Limbs vs. Mid Garments** | Governed by sleeve construction (§2–§3) | `arm_R/L` (dual-pose crossfade pair `arm_rest` + `arm_raised_90`, tucked behind sleeveless/open torso seams `z_arm < z_torso`) → `jacket_torso` / `dress_torso` / `skirt_front` |
+| **Band 3 — Moving Limbs vs. Mid Garments** | Governed by sleeve construction (§2–§3) | `arm_R/L` (**Arm-90-First** single progressive-mesh source `arm_raised_90` + baked `arm_rest`, tucked `20–30 px` behind sleeveless/open torso seams `z_arm < z_torso`) → `jacket_torso` / `dress_torso` / `skirt_front` |
 | **Band 4 — Front Occluders & Danglers** (`z > arm` & `torso_outfit`) | Anything resting in front of shoulder, chest, or waist joints so limbs never paint over it | Hood front rim + drawstrings, apron shoulder straps, coat lapels/epaulettes, scarves, ties/ribbons, crossbody straps, waist belts/pouches, pendants, `hair_front`/`hair_side` |
 
 **Joint Occlusion Check** (mentally rotate limbs to `-15°`, `+25°`, `+40°`, and `+90°` if required):
@@ -22,7 +22,7 @@ For every moving joint (`neck`, `shoulder_R/L`, `elbow`, `waist`, `hip`), place 
 
 | Archetype | Back → Front Split | Structural Rule |
 |---|---|---|
-| **Hoodie / Zip Jacket / Short-Sleeve Uniform** | `body_inner` → `arm_R/L` (`arm_rest` ↔ `arm_raised_90` crossfade) → `torso_front` / `apron_torso` → `hood_drawstring` | Keep `hood_drawstring` and apron straps above `arm`; use dual-image crossfade + seam anchors (§3) instead of semi-transparent armpit patches. |
+| **Hoodie / Zip Jacket / Short-Sleeve Uniform** | `body_inner` → `arm_R/L` (`arm_raised_90` progressive-mesh source) → `torso_front` / `apron_torso` → `hood_drawstring` | Keep `hood_drawstring` and apron straps above `arm`; drive `20°–90°` from `arm_raised_90` (§3) so sleeve roots never hollow out. |
 | **Coat / Trench Coat** | `coat_back` → `body_inner` → `arm_R/L` → `coat_front_R/L` → `coat_lapel_epaulette` | Split `coat_back` behind legs and left/right `coat_front` flaps for independent sway; place lapels/epaulettes above `arm`. |
 | **Blazer / Sailor Uniform** | `collar_back` → `body_inner` → `arm_R/L` → `jacket_torso` / `skirt` → `tie_ribbon` | Keep back collar lining behind `body_inner` so it never covers the neck; keep tie/ribbon foremost with independent physics. |
 | **Dress / Pleated Skirt** | `skirt_back` → `body_base` → `dress_torso` + `skirt_front` → `waist_ribbon` | Separate `skirt_back` behind legs so stride/sway never exposes transparent gaps; separate waist from skirt for flexible torso twist. |
@@ -31,14 +31,23 @@ For every moving joint (`neck`, `shoulder_R/L`, `elbow`, `waist`, `hip`), place 
 | **Cape / Cloak / Scarf** | `cape_back` (`z < body_base`) → `body`/`arm` → `cape_front`/`scarf_front` | Split any wrap-around garment into separate back and front layers. |
 | **Bags & Danglers** | Backpack body at `z < body_base`, straps at `z > arm/torso`; crossbody/hip bags at Band 4 | Generate master art without front bags first so underlying chest prints stay complete; place pivot at each hanger attachment point. |
 
-## 3. Dual-Image Crossfade + Progressive Mesh + Seam-Anchor Architecture (Sleeved Arms)
+## 3. Arm-90-First Progressive Mesh Architecture (Standard for Sleeved Arms)
 
-For sleeved arms with wide shoulder range (`-15°` to `+90°`), avoid standalone blurry armpit gusset patches (which create semi-transparent floating artifacts). Instead, use two full-resolution, crisp-lineart arm states driven by progressive dual-bone meshes and matched seam anchors:
+**Never carve primary sleeved arms out of an A-pose rest torso**—the medial sleeve root is occluded by the vest/jacket/apron in A-pose, causing hollow sleeve roots ("袖根虧空") that force fragile PIL patch caps or expose hard vertical cuts on raise.
 
-1. **`torso_front` (`z > arm`)**: Clean, continuous anatomical armhole curve acting as the foreground occluder (including apron/vest straps).
-2. **Low-to-Mid State (`arm_rest_R/L`, from `30°–40°` A-pose master)**: Standalone 3D rounded capsule sleeve + forearm/hand (`clean ownership`: zero torso cloth at root). Drives `-15°` up to the natural raise limit (e.g., `+40°–50°`) via progressive dual-bone mesh (smoothstep `torso ↔ shoulder` socket band + rigid upper-arm shaft `w = 1.0` + proportional shoulder lift).
-3. **Mid-to-High State (`arm_raised_90_R/L`, from `90°` raised-arm master)**: Full-resolution crisp sleeve + natural unfolded underarm cloth and continuous bottom outline extracted directly from the `90°` master. Drives backward from `+90°` down to the compressed lower transition limit (e.g., `+35°–45°`) via progressive dual-bone mesh.
-4. **Seam-Anchor Crossfade Band**: Define matched **seam-anchor vertices** along the shoulder-top, underarm-bottom, and cuff edges of both meshes so both poses converge onto the same silhouette across the transition band (e.g., `+35° ↔ +50°`), then smoothly crossfade opacity between `arm_rest` and `arm_raised_90`. Derive `rest_deg` and `crossfade_range_deg` directly from final PNG geometry.
+Instead, make **`90°` raised arms (`arm_raised_90_R/L`) the mandatory canonical source** for `20°–90°`:
+
+1. **`torso_front` (`z > arm`)**: Clean, continuous anatomical armhole curve acting as the foreground occluder (including apron/vest straps and hood rim).
+2. **Primary Arm Source (`arm_raised_90_R/L`, from `90°` raised-arm master)**: At `90°`, the shoulder cap, sleeve root, and underarm fabric are 100% unfolded and genuinely painted. Preserve **`20–30 px` of medial painted sleeve overlap** extending behind the torso armhole/hood rim.
+3. **Single-Source Progressive Radial Mesh (`20°–90°`)**:
+   - Place `pivot` strictly at the **anatomical humeral-head center** (upper shoulder ball, never the lower armpit crease or seam midpoint).
+   - Weight vertices radially from `pivot` with `smoothstep(band_start=12 px, band_end=145 px)`: shoulder root inside the armhole stays pinned (`w = 0`), while the sleeve shaft and forearm rotate cleanly (`w = 1`).
+   - This single asset covers `20°` rest → `45°` mid → `90°` horizontal with **zero sleeve-root hollowing and zero crossfade ghosting**. If a downstream player requires a static rest PNG (`arm_rest_R/L`), bake it deterministically by applying this exact progressive downward warp to `arm_raised_90_R/L`.
+   - For thick long-sleeve hoodies without dedicated bent-elbow gestures, set `recommended_max_deg: 45` so normal happy/wave actions stay natural without stiff horizontal T-posing.
+4. **When Extra Pose Sheets Are Actually Needed (Opt-In Only)**:
+   - **Overhead raises (`> 95°–120°`)** where underarm cloth tension reverses (e.g., `120°` pointing gesture).
+   - **Bent-elbow / foreshortened / prop-holding gestures** (e.g., barcode scanner, snacks, peace sign, crossed arms).
+   - **Ultra-wide gravity drapes (kimono / furisode)** where `25°` hanging folds differ drastically from `90°` (still anchor the shoulder root from `arm_raised_90`, adding a crossfade only if static drape fidelity demands it).
 
 ## 4. Body Anatomy Splits (Bust, Limbs & Lower Body)
 
