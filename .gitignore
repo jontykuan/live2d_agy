@@ -1,0 +1,35 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Dependencies & Environments
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+
+# Build & Generated Artifacts (keep repo skill-only)
+dist/
+out/
+tmp/
+*.log
+*.zip
+*.mp4
+*.webm
+*.pt
+*.onnx
+*.safetensors
+*.ckpt
+
+# Raw / Intermediate Art Caches
+assets-src/
+web_inputs/
+web_refs/
+qa_*/
