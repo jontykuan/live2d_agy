@@ -31,23 +31,14 @@ For every moving joint (`neck`, `shoulder_R/L`, `elbow`, `waist`, `hip`), place 
 | **Cape / Cloak / Scarf** | `cape_back` (`z < body_base`) → `body`/`arm` → `cape_front`/`scarf_front` | Split any wrap-around garment into separate back and front layers. |
 | **Bags & Danglers** | Backpack body at `z < body_base`, straps at `z > arm/torso`; crossbody/hip bags at Band 4 | Generate master art without front bags first so underlying chest prints stay complete; place pivot at each hanger attachment point. |
 
-## 3. Arm-90-First Progressive Mesh Architecture (Standard for Sleeved Arms)
+## 3. Two-Zone Clavicle-Coupled Shoulder Architecture (Standard for Sleeved Arms)
 
-**Never carve primary sleeved arms out of an A-pose rest torso**—the medial sleeve root is occluded by the vest/jacket/apron in A-pose, causing hollow sleeve roots ("袖根虧空") that force fragile PIL patch caps or expose hard vertical cuts on raise.
+Never carve primary raised-arm sleeve roots from an A-pose torso (causes hollow sleeve roots / fake semicircle caps), and never warp `arm_90` all the way below `25°` into a `10°` rib-tucked pose (causes armpit compression distortion and artificially hiked shoulders). Combine both into a **Two-Zone Clavicle-Coupled** rig:
 
-Instead, make **`90°` raised arms (`arm_raised_90_R/L`) the mandatory canonical source** for `20°–90°`:
-
-1. **`torso_front` (`z > arm`)**: Clean, continuous anatomical armhole curve acting as the foreground occluder (including apron/vest straps and hood rim).
-2. **Primary Arm Source (`arm_raised_90_R/L`, from `90°` raised-arm master)**: At `90°`, the shoulder cap, sleeve root, and underarm fabric are 100% unfolded and genuinely painted. Preserve **`20–30 px` of medial painted sleeve overlap** extending behind the torso armhole/hood rim.
-3. **Single-Source Progressive Radial Mesh (`20°–90°`)**:
-   - Place `pivot` strictly at the **anatomical humeral-head center** (upper shoulder ball, never the lower armpit crease or seam midpoint).
-   - Weight vertices radially from `pivot` with `smoothstep(band_start=12 px, band_end=145 px)`: shoulder root inside the armhole stays pinned (`w = 0`), while the sleeve shaft and forearm rotate cleanly (`w = 1`).
-   - This single asset covers `20°` rest → `45°` mid → `90°` horizontal with **zero sleeve-root hollowing and zero crossfade ghosting**. If a downstream player requires a static rest PNG (`arm_rest_R/L`), bake it deterministically by applying this exact progressive downward warp to `arm_raised_90_R/L`.
-   - For thick long-sleeve hoodies without dedicated bent-elbow gestures, set `recommended_max_deg: 45` so normal happy/wave actions stay natural without stiff horizontal T-posing.
-4. **When Extra Pose Sheets Are Actually Needed (Opt-In Only)**:
-   - **Overhead raises (`> 95°–120°`)** where underarm cloth tension reverses (e.g., `120°` pointing gesture).
-   - **Bent-elbow / foreshortened / prop-holding gestures** (e.g., barcode scanner, snacks, peace sign, crossed arms).
-   - **Ultra-wide gravity drapes (kimono / furisode)** where `25°` hanging folds differ drastically from `90°` (still anchor the shoulder root from `arm_raised_90`, adding a crossfade only if static drape fidelity demands it).
+1. **`torso_front` (`z > arm`)**: Clean anatomical armhole curve with a **localized torso shoulder-anchor mesh** (`sigma = [105, 95] px` around shoulder cap, neck centerline `±52 px` pinned at `0`) that lifts smoothly (`-10 px` up, `+4.5 px` outward) as arms raise `25° → 90°`, and drops naturally on lower.
+2. **Zone A (`90° → 35°` — `arm_raised_90_R/L` Primary)**: At `90°`, the shoulder cap, sleeve root, and underarm fabric are 100% unfolded and genuinely painted (`20–30 px` medial overlap behind torso armhole). Anchor `pivot` at the **anatomical humeral-head center** (never armpit crease) and drive downward with radial `smoothstep(12, 145 px)` plus **clavicle shoulder drop** (`dy = +(1-u)*10 px`, `dx_inward = +(1-u)*5 px`, where `u = clamp((elev - 25)/65, 0, 1)`).
+3. **Narrow Handoff (`35° ↔ 25°`) & Zone B (`<= 25°` down to `0°–10°` tucked — Native `arm_rest_R/L`)**: Crossfade premultiplied alpha across the tight `10°` band (`25°–35°`) where clavicle-dropped `arm_90` and `arm_rest` converge onto the same shoulder height. Below `25°`, native `arm_rest_R/L` (stripped of any synthetic semicircle root cap) handles slim rib-hugging folds with `+2 px` relaxed shoulder drop and zero armpit bunching.
+4. **Opt-In Extra Gesture Sheets**: Only add separate gesture assets for overhead raises (`> 95°–120°`), bent-elbow/prop holds (scanner, snacks, pointing), or ultra-wide kimono drapes. For thick hoodies without bent-elbow gestures, set `recommended_max_deg: 45`.
 
 ## 4. Body Anatomy Splits (Bust, Limbs & Lower Body)
 

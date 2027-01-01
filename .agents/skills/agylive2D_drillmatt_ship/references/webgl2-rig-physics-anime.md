@@ -61,12 +61,13 @@ Use top-level `deformers` with `head9Axis: { version: 1, parallaxScale: 0 }` (`a
 **Symptom**: Setting `faceTurn.neckJoin` on an outfit with a separate shirt/vest/apron collar (`z > body_inner`) pulls the bare shoulders of `body_base` sideways out from behind the stationary collar because `neckJoin`'s influence radius (`1.22 × poseSpan`) reaches into the collarbone.
 **Fix (Independent Ball-Joint `neck` Layer)**: Omit `faceTurn.neckJoin`. Split an independent `neck` layer (`rideHead: true`, `clipBy: "neck"` on `neck_shadow`) and drive it with a `1×2` `neck_9dir` lattice whose bottom row inside the collar is pinned strictly to `(0, 0)`, mid row `45%`, and top row behind `face_base` `100%` following the head. Keep `body_base`/`body_inner` completely stationary below the collar.
 
-### Pitfall G: Hollow Sleeve Roots & Misplaced Armpit Shoulder Pivots (Arm-90-First Standard)
-**Symptom**: Carving `arm_rest` from an A-pose torso leaves the medial sleeve root hollowed out (or patched with a flat semicircle cap that pokes out on raise), while placing `arm_R/L` pivot at the armpit seam midpoint (`~43–48 px` below the humeral head) causes the shoulder cap to swing violently into the torso on arm raise.
-**Fix**:
-1. **Arm-90-First**: Author sleeved arms from the `90°` raised-arm master (`arm_raised_90_R/L`) with `20–30 px` medial overlap behind the torso armhole, and drive `20°–90°` (or bake `arm_rest_R/L`) using progressive radial smoothstep weighting (`band_start=12 px`, `band_end=145 px`, `w=0` at shoulder root → `w=1` distally).
-2. **Anatomical Humeral-Head Pivot**: Anchor `arm_R/L` pivot strictly at the upper shoulder joint center (consistent across outfits on the same `body_base`, e.g. `y ≈ 0.298–0.300 H`), never at the armpit crease.
-3. **Pose Caps & Eye Mutex**: For thick long-sleeve jackets without bent-elbow gesture sheets, declare `recommended_max_deg: 45` so normal idle/happy actions never stretch into a stiff horizontal T-pose. In external players, enforce strict eye open/closed mutual exclusion (`eyeOpen <= 0.15` hides all open-eye micro-layers AND shows `eye_*_closed`) to prevent blank-face blinks or double-eye smiles.
+### Pitfall G: Hollow Sleeve Roots, Underarm Compression & Misplaced Armpit Pivots (Two-Zone Clavicle Standard)
+**Symptom**: Carving raised arms from an A-pose torso hollows the sleeve root (or exposes flat semicircle patch caps), warping `arm_90` below `25°` compresses/balloons the armpit with hiked shoulders, and placing `arm_R/L` pivot at the armpit crease (`~43–48 px` below the humeral head) swings the shoulder cap into the torso on raise.
+**Fix (Two-Zone Clavicle-Coupled Shoulder)**:
+1. **Zone A (`90° → 35°`)**: Drive from `arm_raised_90_R/L` (`20–30 px` medial tuck) via radial `smoothstep(12, 145 px)` around the anatomical humeral-head pivot (`y ≈ 0.298–0.300 H`) plus clavicle shoulder drop (`+10 px` down, `+5 px` inward as `elev` drops `90° → 25°`).
+2. **Narrow Handoff (`35° ↔ 25°`) & Zone B (`<= 25°`)**: Crossfade premultiplied alpha across `25°–35°` into clean native `arm_rest_R/L` (no semicircle root cap) for natural `0°–25°` rib-tucked folds (`+2 px` relaxed shoulder drop).
+3. **Torso Shoulder-Anchor Coupling**: Lift torso/garment shoulder vertices smoothly (`-10 px` up, `+4.5 px` outward, Gaussian `sigma=[105, 95] px`, neck centerline `±52 px` pinned) as arms raise `25° → 90°`.
+4. **Pose Caps & Eye Mutex**: Declare `recommended_max_deg: 45` on thick hoodies without bent-elbow gesture sheets, and enforce strict eye open/closed mutual exclusion (`eyeOpen <= 0.15` hides all open-eye micro-layers AND shows `eye_*_closed`).
 
 ## 4. Authentic Anime Rendering Conventions (anime visual harmony)
 Real anime & commercial VTuber models intentionally break strict 3D occlusion to keep expressions readable through bangs:

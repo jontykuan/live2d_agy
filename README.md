@@ -12,7 +12,7 @@ Two-stage agent skill suite for end-to-end **zero-Cubism-SDK WebGL2 Live2D** cha
 
 ## Release Bundle (MUSE)
 
-- [`releases/nemu_muse_v8.zip`](./releases/nemu_muse_v8.zip) — Nemu `v8.2` (`8.2-muse-wardrobe-pro9axis-arm90mesh`, `11.32 MB`, 83 deduplicated `2048×2048` RGBA parts, 3 outfits, Arm-90-First progressive-mesh arms, rounded `back_hair` crown + `2×2` occiput, Studio Schema 2 rigs).
+- [`releases/nemu_muse_v8.zip`](./releases/nemu_muse_v8.zip) — Nemu `v8.3` (`8.3-muse-wardrobe-pro9axis-twozone-clavicle`, `12.10 MB`, 83 deduplicated `2048×2048` RGBA parts, 3 outfits, Two-Zone Clavicle-Coupled shoulder rig + `soft_arm_deform.ts`, rounded `back_hair` crown + `2×2` occiput, Studio Schema 2 rigs).
 
 ## Supplemental Reference
 
