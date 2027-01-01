@@ -1,0 +1,11 @@
+{
+  "name": "live2d-agy-rigkit",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Minimal Node runtime dependencies for scripts/rigkit (audit-layers.mjs, index.mjs, anatomy.mjs)",
+  "dependencies": {
+    "banana-live2d-player": "0.18.0",
+    "pngjs": "^7.0.0"
+  }
+}

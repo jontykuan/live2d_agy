@@ -18,6 +18,12 @@ Two-stage agent skill suite for end-to-end **zero-Cubism-SDK WebGL2 Live2D** cha
 
 - [`HANDOFF.md`](./HANDOFF.md) — Condensed engineering handoff from the Nemu 3-outfit production run (Stage 1 decomposition + v6.0 → v8.0 live WebGL2 9-axis head-turn iteration, pitfalls, and verified fixes).
 
+## Scripts Included (`scripts/`)
+
+- `scripts/rigkit/{index.mjs,audit-layers.mjs,anatomy.mjs}` (+ `scripts/packPaths.mjs`, `scripts/perf-budget-config.mjs`) — Schema 2 pack writer, geometry/anatomy derivation, and fail-closed layer auditor (`node scripts/rigkit/audit-layers.mjs <rigDir> --json`).
+- `scripts/nb3-batch-split/{batch_split.py,check_rear_hair.py,prompts/}` — 4-pass batch split & rear-hair occlusion verifier (`uv run scripts/nb3-batch-split/check_rear_hair.py <back> <face> <out>`).
+
 ## Quick Install
 
-Copy `.agents/skills/agylive2D_drillmatt*` into your workspace's `.agents/skills/` directory (or global `~/.gemini/config/skills/`).
+1. Copy `.agents/skills/agylive2D_drillmatt*` into your workspace's `.agents/skills/` directory (or global `~/.gemini/config/skills/`).
+2. Run `npm install` (or `pnpm install`) at repo root to install `banana-live2d-player` and `pngjs` for `scripts/rigkit/`.
